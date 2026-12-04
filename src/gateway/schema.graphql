@@ -1,0 +1,62 @@
+"Роль пользователя в семье"
+enum Role { ORGANIZER MEMBER }
+
+enum TaskStatus { OPEN IN_PROGRESS DONE }
+
+type Member {
+  id: ID!
+  name: String!
+  role: Role!
+  homeId: ID!
+}
+
+type Family {
+  id: ID!
+  name: String!
+  invite: String
+  members: [Member!]!
+}
+
+type Session { token: String!, user: Member! }
+
+type Task {
+  id: ID!
+  title: String!
+  dueDate: String!
+  status: TaskStatus!
+  assigneeId: ID
+  version: Int!
+  createdAt: String!
+  completedAt: String
+}
+
+type Recommendation { member: Member!, activeCount: Int! }
+
+type Dashboard {
+  actorId: ID!
+  family: Family!
+  tasks: [Task!]!
+  recommended: Recommendation
+}
+
+input RegisterInput {
+  name: String!
+  email: String!
+  password: String!
+  homeName: String
+  invite: String
+}
+
+input LoginInput { email: String!, password: String! }
+
+input TaskInput { title: String!, dueDate: String!, assigneeId: ID }
+
+type Query { dashboard: Dashboard! }
+
+type Mutation {
+  register(input: RegisterInput!): Session!
+  login(input: LoginInput!): Session!
+  createTask(input: TaskInput!): Task!
+  assignTask(id: ID!, version: Int!, assigneeId: ID): Task!
+  advanceTask(id: ID!, version: Int!, status: TaskStatus!): Task!
+}

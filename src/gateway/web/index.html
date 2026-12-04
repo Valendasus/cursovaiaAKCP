@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f6f7f2" />
+    <title>Дом в порядке</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap bar">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">⌂</span> Дом в порядке</span>
+        <div id="account" class="account" hidden>
+          <span id="account-name"></span><button id="logout" class="quiet">Выйти</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
+      <section id="auth" class="auth">
+        <div class="auth-intro">
+          <p class="eyebrow">Семейный планировщик</p>
+          <h1>Домашние дела<br />по полочкам</h1>
+          <p>
+            Одна доска на всю семью. Видно, кто отвечает за дело, когда оно должно быть готово и у кого есть
+            время помочь.
+          </p>
+        </div>
+        <div class="card auth-card">
+          <div class="segmented" aria-label="Способ входа">
+            <button type="button" data-mode="login" aria-pressed="true">Вход</button>
+            <button type="button" data-mode="create" aria-pressed="false">Создать семью</button>
+            <button type="button" data-mode="join" aria-pressed="false">По коду</button>
+          </div>
+          <form id="auth-form">
+            <h2 id="auth-title">Войти в семью</h2>
+            <label id="name-field" hidden>Имя<input name="name" maxlength="50" autocomplete="name" /></label>
+            <label id="home-field" hidden>Название семьи<input name="homeName" maxlength="60" /></label>
+            <label id="invite-field" hidden
+              >Код приглашения<input name="invite" maxlength="16" autocapitalize="characters"
+            /></label>
+            <label
+              >Электронная почта<input
+                name="email"
+                type="email"
+                required
+                maxlength="254"
+                autocomplete="email"
+            /></label>
+            <label
+              >Пароль<input
+                name="password"
+                type="password"
+                required
+                minlength="8"
+                maxlength="128"
+                autocomplete="current-password"
+            /></label>
+            <button id="auth-submit" class="primary" type="submit">Войти</button>
+          </form>
+        </div>
+      </section>
+      <section id="board" hidden>
+        <div class="hero">
+          <div>
+            <p id="today" class="eyebrow"></p>
+            <h1 id="family-name"></h1>
+            <p id="summary"></p>
+          </div>
+          <button id="add-task" class="primary" hidden>＋ Новое дело</button>
+        </div>
+        <div class="stats">
+          <div class="card stat"><span>К выполнению</span><strong id="open-count">0</strong></div>
+          <div class="card stat"><span>В работе</span><strong id="working-count">0</strong></div>
+          <div class="card stat"><span>Готово</span><strong id="done-count">0</strong></div>
+        </div>
+        <div class="workspace">
+          <section aria-labelledby="tasks-title">
+            <div class="workspace-heading">
+              <h2 id="tasks-title">Семейные дела</h2>
+              <label class="sr-only" for="task-filter">Фильтр дел</label>
+              <select id="task-filter">
+                <option value="all">Все дела</option>
+                <option value="mine">Мои дела</option>
+                <option value="open">Активные</option>
+                <option value="done">Выполненные</option>
+                <option value="late">Просроченные</option>
+              </select>
+            </div>
+            <div id="tasks" class="task-list"></div>
+          </section>
+          <aside>
+            <section class="card side">
+              <h2>Кто в семье</h2>
+              <ul id="members" class="members"></ul>
+            </section>
+            <section id="recommendation" class="card side recommendation" hidden>
+              <h2>Кому поручить дело</h2>
+              <p id="recommended-name"></p>
+              <small id="recommended-load"></small>
+            </section>
+            <section id="invite" class="card side" hidden>
+              <h2>Пригласить в семью</h2>
+              <p>Передайте код участнику. При регистрации он выберет «По коду».</p>
+              <div class="invite">
+                <code id="invite-code"></code><button id="copy-code" class="quiet">Копировать</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+    <dialog id="editor">
+      <form id="task-form">
+        <div class="dialog-head">
+          <h2 id="editor-title">Новое дело</h2>
+          <button type="button" id="close-dialog" class="quiet" aria-label="Закрыть">✕</button>
+        </div>
+        <p id="editor-error" class="notice error" role="alert" hidden></p>
+        <label id="title-field">Название<input name="title" maxlength="100" required /></label>
+        <label id="date-field">Срок<input name="dueDate" type="date" required /></label>
+        <label>Исполнитель<select name="assigneeId"></select></label>
+        <button id="use-recommendation" type="button" class="quiet suggestion" hidden></button>
+        <div class="actions"><button type="submit" class="primary">Сохранить</button></div>
+      </form>
+    </dialog>
+  </body>
+</html>
