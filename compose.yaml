@@ -1,0 +1,70 @@
+name: dom-v-poryadke
+x-app: &app
+  image: dom-v-poryadke:1.0.0
+  build: .
+  restart: unless-stopped
+x-internal: &internal
+  INTERNAL_KEY: ${INTERNAL_KEY:?Set INTERNAL_KEY in .env}
+services:
+  gateway:
+    <<: *app
+    command: ["node", "src/main.js", "gateway"]
+    environment:
+      <<: *internal
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      IDENTITY_URL: http://identity:8081
+      TASKS_URL: http://tasks:8082
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:8080"]
+    networks: [edge]
+    depends_on:
+      identity: { condition: service_healthy }
+      tasks: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  identity:
+    <<: *app
+    command: ["node", "src/main.js", "identity"]
+    environment:
+      <<: *internal
+      MONGO_URI: mongodb://mongo:27017
+    depends_on:
+      mongo: { condition: service_healthy }
+    networks: [edge, data]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8081/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  tasks:
+    <<: *app
+    command: ["node", "src/main.js", "tasks"]
+    environment:
+      <<: *internal
+      MONGO_URI: mongodb://mongo:27017
+    depends_on:
+      mongo: { condition: service_healthy }
+    networks: [edge, data]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8082/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    networks: [data]
+    volumes: [mongo-data:/data/db]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand({ping:1}).ok ? 0 : 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+networks:
+  edge:
+  data:
+    internal: true
+volumes:
+  mongo-data:

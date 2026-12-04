@@ -3,12 +3,20 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "node src/main.js",
     "demo": "node src/demo.js",
     "test": "node --test",
-    "check": "find src tests -name '*.js' -exec node --check {} \\;"
+    "verify:compose": "node scripts/verify-compose.mjs",
+    "check": "find src tests scripts -type f \\( -name '*.js' -o -name '*.mjs' \\) -print0 | xargs -0 -n 1 node --check && tsc --noEmit"
   },
-  "dependencies": { "graphql": "16.15.0" }
+  "dependencies": {
+    "graphql": "16.15.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
 }
