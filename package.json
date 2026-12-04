@@ -1,0 +1,14 @@
+{
+  "name": "dom-v-poryadke",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/main.js",
+    "demo": "node src/demo.js",
+    "test": "node --test",
+    "check": "find src tests -name '*.js' -exec node --check {} \\;"
+  },
+  "dependencies": { "graphql": "16.15.0" }
+}
